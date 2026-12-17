@@ -88,9 +88,11 @@ jobs:
       - name: Check iOS plugin file selection
         working-directory: app
         run: |
-          flutter test --no-pub --concurrency=1 --reporter=expanded \
-            test/plugins/native/ios_document_selection_test.dart \
-            test/plugins/native/native_files_lifetime_test.dart
+          # These two byte-stream suites use the binary messenger and no UI.
+          # Keep the strict Linux CJK font bootstrap for widget and golden tests.
+          mkdir -p tool/ios_file_checks
+          cp test/plugins/native/{ios_document_selection,native_files_lifetime}_test.dart tool/ios_file_checks/
+          flutter test --no-pub --concurrency=1 --reporter=expanded tool/ios_file_checks/*_test.dart
 
       - name: Cache device-only CoreDevice build
         id: phone
