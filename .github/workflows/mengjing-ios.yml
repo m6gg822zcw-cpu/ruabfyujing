@@ -20,7 +20,7 @@ jobs:
       run:
         shell: bash
     env:
-      MENGJING_VERSION: '1.0.0'
+      MENGJING_VERSION: '1.0.1'
       MENGJING_DEVICE_ONLY: '1'
       FLUTTER_VERSION: '3.47.7'
       FLUTTER_SHA256: dd9da574c3168460550117eb0e8dd0313ae934fabf64a82a6d557fff5fd1422e
@@ -84,6 +84,13 @@ jobs:
           cd app
           flutter pub get --enforce-lockfile
           flutter gen-l10n
+
+      - name: Check iOS plugin file selection
+        working-directory: app
+        run: |
+          flutter test --no-pub --concurrency=1 --reporter=expanded \
+            test/plugins/native/ios_document_selection_test.dart \
+            test/plugins/native/native_files_lifetime_test.dart
 
       - name: Cache device-only CoreDevice build
         id: phone

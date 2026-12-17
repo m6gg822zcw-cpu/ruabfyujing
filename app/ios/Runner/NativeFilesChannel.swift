@@ -251,8 +251,10 @@ final class NativeFilesChannel: NSObject, PHPickerViewControllerDelegate, UIDocu
   }
 
   func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-    picker.dismiss(animated: true)
+    guard picker === shownPicker else { return }
+    picker.presentationController?.delegate = nil
     shownPicker = nil
+    picker.dismiss(animated: true)
     guard let picked = selection, pending != nil else { return }
     guard !results.isEmpty else { return revoke() }
     guard results.count <= picked.budget.maxFiles else { return refuse("too-large") }
@@ -260,6 +262,8 @@ final class NativeFilesChannel: NSObject, PHPickerViewControllerDelegate, UIDocu
   }
 
   func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+    guard controller === shownPicker else { return }
+    controller.presentationController?.delegate = nil
     shownPicker = nil
     guard let picked = selection, pending != nil else { return }
     guard !urls.isEmpty else { return revoke() }
@@ -272,12 +276,17 @@ final class NativeFilesChannel: NSObject, PHPickerViewControllerDelegate, UIDocu
   }
 
   func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+    guard controller === shownPicker else { return }
+    controller.presentationController?.delegate = nil
     shownPicker = nil
     revoke()
   }
 
   /// A swipe down on the sheet doesn't reach either picker's delegate on every iOS.
   func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+    // Ignore a late notification after the picker has handed its files to IO,
+    // and never revoke a newer owner on behalf of a former presentation.
+    guard pending != nil, presentationController.presentedViewController === shownPicker else { return }
     shownPicker = nil
     revoke()
   }

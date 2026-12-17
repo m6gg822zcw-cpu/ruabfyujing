@@ -514,7 +514,15 @@ Future<bool> _invoke(
         now: clock,
         isCurrent: current,
       );
-      if (selected == null || !current() || !context.mounted) continue;
+      if (!context.mounted) continue;
+      if (selected == null || !current()) {
+        // An expired request cannot be replayed in a new session. Tell the
+        // original still-visible host about interruption instead of going silent.
+        if (ref.context.mounted && ref.read(activeHostProvider) == guard.host && guard.stillCurrent?.call() != false) {
+          _toast(context, selected == null ? l10n.plugslotsPickerFailed : l10n.plugslotsNoResponse(title));
+        }
+        continue;
+      }
       issues.addAll(selected.issues.map(NativeIssue.fromBridge));
       // The system chooser may take minutes. Its callback is data-only and cannot
       // inherit the original gesture to open another picker or launch a command.
