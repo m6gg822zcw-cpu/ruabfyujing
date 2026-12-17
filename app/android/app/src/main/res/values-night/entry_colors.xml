@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark launcher: 鸢尾紫's dark container and its on-container tone. -->
+<resources>
+    <color name="shortcut_icon_background">#FF473865</color>
+    <color name="shortcut_icon_glyph">#FFE6DBFF</color>
+</resources>

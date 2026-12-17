@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher shortcut icons: the default accent (鸢尾紫, lib/ui/theme/accent.dart) — its
+     container tone behind a glyph in the seed colour. -->
+<resources>
+    <color name="shortcut_icon_background">#FFE9E2FF</color>
+    <color name="shortcut_icon_glyph">#FF58419E</color>
+</resources>
